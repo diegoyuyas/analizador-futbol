@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import BuscadorEquipo from "@/components/BuscadorEquipo";
 import Resultado from "@/components/Resultado";
+import Jugadores from "@/components/Jugadores";
 
 export default function Home() {
   const [local, setLocal] = useState(null);
@@ -62,6 +63,11 @@ export default function Home() {
       <div ref={refResultado} aria-live="polite">
         {error && <p className="error-caja" role="alert">{error}</p>}
         {analisis && <Resultado analisis={analisis} />}
+        {analisis && (
+          <div className="resultado" style={{ marginTop: 14 }}>
+            <Jugadores local={local} visita={visita} />
+          </div>
+        )}
       </div>
 
       <footer className="legal">

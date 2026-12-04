@@ -166,3 +166,13 @@ button, input { font: inherit; }
 .legal { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--linea); color: var(--chalk-dim); font-size: 0.8rem; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Jugadores clave y bajas */
+.jug-equipo { margin-top: 12px; }
+.jug-equipo h3 { margin-bottom: 6px; font-size: 1rem; font-weight: 800; }
+.jug-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.jug-nombre { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.jug-datos, .jug-vacio { color: var(--chalk-dim); font-size: 0.9rem; }
+.jug-bajas { margin-top: 8px; font-size: 0.92rem; }
+.jug-etiqueta { flex: none; padding: 1px 8px; border-radius: 3px; font-size: 0.78rem; font-weight: 800; background: var(--away); color: var(--flood-ink); }
+.jug-duda { background: var(--flood); }
