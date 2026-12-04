@@ -25,6 +25,7 @@ function Barra({ etiqueta, valor, destacada }) {
   );
 }
 
+const fechaCorta = (f) => new Date(f).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" });
 const sede = (r) => `${r.g}G ${r.e}E ${r.p}P en ${r.n} partidos`;
 
 export default function Resultado({ analisis: a }) {
@@ -65,6 +66,9 @@ export default function Resultado({ analisis: a }) {
           <div><dt><i className="swatch tramo-empate" />Empate</dt><dd>{resultado.empate}%</dd></div>
           <div><dt><i className="swatch tramo-visita" />{equipos.visita}</dt><dd>{resultado.visita}%</dd></div>
         </dl>
+        {a.contexto?.map((t, i) => (
+          <p key={i} className="explicacion">{t}</p>
+        ))}
       </section>
 
       <section className="tarjeta" aria-labelledby="t-goles">
@@ -91,13 +95,22 @@ export default function Resultado({ analisis: a }) {
           <p>{equipos.local} en casa: {sede(a.sede.localEnCasa)}.</p>
           <p>{equipos.visita} de visita: {sede(a.sede.visitaFuera)}.</p>
 
-          <h3>Enfrentamientos directos</h3>
+          <h3>Últimos 2 enfrentamientos directos</h3>
           {h2h === null && <p>No disponible cuando los equipos vienen de fuentes de datos distintas.</p>}
-          {h2h && h2h.n === 0 && <p>No hay enfrentamientos entre ellos dentro de los últimos 10 partidos de cada uno.</p>}
+          {h2h && h2h.n === 0 && <p>No se encontraron enfrentamientos recientes entre ellos.</p>}
           {h2h && h2h.n > 0 && (
-            <p>
-              En {h2h.n} {h2h.n === 1 ? "partido" : "partidos"}: {equipos.local} ganó {h2h.ganaLocal}, empataron {h2h.empates} y {equipos.visita} ganó {h2h.ganaVisita}. Promedio de {h2h.golesPromedio} goles.
-            </p>
+            <>
+              <ul className="h2h-lista">
+                {h2h.partidos.map((m, i) => (
+                  <li key={i}>
+                    {fechaCorta(m.fecha)}: {m.local} {m.gl}-{m.gv} {m.visita}
+                  </li>
+                ))}
+              </ul>
+              <p>
+                {equipos.local} ganó {h2h.ganaLocal}, empataron {h2h.empates} y {equipos.visita} ganó {h2h.ganaVisita}. Promedio de {h2h.golesPromedio} goles.
+              </p>
+            </>
           )}
 
           <p className="base">Basado en {a.base.partidosLocal} partidos de {equipos.local} y {a.base.partidosVisita} de {equipos.visita}.</p>

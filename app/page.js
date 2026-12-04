@@ -63,9 +63,9 @@ export default function Home() {
       <div ref={refResultado} aria-live="polite">
         {error && <p className="error-caja" role="alert">{error}</p>}
         {analisis && <Resultado analisis={analisis} />}
-        {analisis && (
+        {analisis?.jugadores && (
           <div className="resultado" style={{ marginTop: 14 }}>
-            <Jugadores local={local} visita={visita} />
+            <Jugadores datos={analisis.jugadores} local={analisis.equipos.local} visita={analisis.equipos.visita} />
           </div>
         )}
       </div>

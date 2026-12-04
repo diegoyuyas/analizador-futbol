@@ -1,7 +1,4 @@
-"use client";
-import { useEffect, useState } from "react";
-
-const ETIQUETA = { lesionado: "Lesionado", suspension: "Suspensión", probable: "Probable baja", duda: "Duda" };
+const ETIQUETA = { lesionado: "Lesionado", suspension: "Suspensión", probable: "Probable baja", duda: "Duda", regreso: "Regresó" };
 
 function Equipo({ nombre, datos }) {
   if (!datos?.ok) {
@@ -33,57 +30,38 @@ function Equipo({ nombre, datos }) {
           </li>
         ))}
       </ul>
-      {datos.bajas.length > 0 ? (
+      {datos.bajas.length > 0 && (
         <p className="jug-bajas">
-          <strong>Posibles bajas:</strong>{" "}
-          {datos.bajas.map((b) => `${b.nombre} (${ETIQUETA[b.tipo].toLowerCase()})`).join(", ")}.
+          <strong>Posibles bajas:</strong> {datos.bajas.map((b) => `${b.nombre} (${ETIQUETA[b.tipo].toLowerCase()}, pesa ${b.aporte}% del equipo)`).join("; ")}.
         </p>
-      ) : (
-        <p className="jug-datos">No se detectaron bajas entre sus jugadores clave.</p>
+      )}
+      {datos.regresos.length > 0 && (
+        <p className="jug-bajas">
+          <strong>Regresan:</strong> {datos.regresos.map((b) => b.nombre).join(", ")}.
+        </p>
+      )}
+      {datos.bajas.length === 0 && datos.regresos.length === 0 && (
+        <p className="jug-datos">No se detectaron bajas ni regresos entre sus jugadores clave.</p>
       )}
     </div>
   );
 }
 
 function textoVentaja(v, local, visita) {
-  if (!v || v.hacia === "ninguna") return "Las bajas detectadas no cambian mucho el panorama.";
+  if (!v || v.hacia === "ninguna") return "Las bajas y regresos detectados no cambian mucho el panorama.";
   const rival = v.hacia === "local" ? local : visita;
-  const afectado = v.hacia === "local" ? visita : local;
-  return `Ventaja ${v.nivel} para ${rival}: ${afectado} podría rendir menos por sus bajas.`;
+  return `Ventaja ${v.nivel} para ${rival} según las bajas y regresos de jugadores.`;
 }
 
-export default function Jugadores({ local, visita }) {
-  const [estado, setEstado] = useState("cargando");
-  const [datos, setDatos] = useState(null);
-
-  useEffect(() => {
-    let vivo = true;
-    setEstado("cargando");
-    const qs = new URLSearchParams({
-      lf: local.fuente, li: local.id, ln: local.nombreCompleto || local.nombre,
-      vf: visita.fuente, vi: visita.id, vn: visita.nombreCompleto || visita.nombre,
-    });
-    fetch(`/api/jugadores?${qs}`)
-      .then((r) => r.json())
-      .then((d) => { if (!vivo) return; if (!d.ok) throw new Error(); setDatos(d); setEstado("listo"); })
-      .catch(() => vivo && setEstado("error"));
-    return () => { vivo = false; };
-  }, [local.fuente, local.id, visita.fuente, visita.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
+export default function Jugadores({ datos, local, visita }) {
   return (
     <section className="tarjeta" aria-labelledby="t-jug">
       <h2 id="t-jug">Jugadores clave y bajas</h2>
-      {estado === "cargando" && <p className="jug-datos">Buscando jugadores clave…</p>}
-      {estado === "error" && <p className="jug-datos">No se pudo cargar el análisis de jugadores. El resto del análisis no cambia.</p>}
-      {estado === "listo" && (
-        <>
-          <Equipo nombre={local.nombre} datos={datos.local} />
-          <Equipo nombre={visita.nombre} datos={datos.visita} />
-          <p className="explicacion">
-            {textoVentaja(datos.ventaja, local.nombre, visita.nombre)} Es una estimación orientativa: los porcentajes de arriba no incluyen estas bajas, y ESPN no siempre informa lesiones, por eso se infiere de quién dejó de jugar.
-          </p>
-        </>
-      )}
+      <Equipo nombre={local} datos={datos.local} />
+      <Equipo nombre={visita} datos={datos.visita} />
+      <p className="explicacion">
+        {textoVentaja(datos.ventaja, local, visita)} Estas bajas y regresos ya están incluidos en los porcentajes. Es una estimación orientativa: ESPN no siempre informa lesiones, por eso se infiere de quién dejó de jugar.
+      </p>
     </section>
   );
 }
