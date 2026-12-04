@@ -23,7 +23,10 @@ export default function Home() {
     setError("");
     setAnalisis(null);
     try {
-      const qs = new URLSearchParams({ lf: local.fuente, li: local.id, vf: visita.fuente, vi: visita.id });
+      const qs = new URLSearchParams({
+        lf: local.fuente, li: local.id, ln: local.nombreCompleto || local.nombre,
+        vf: visita.fuente, vi: visita.id, vn: visita.nombreCompleto || visita.nombre,
+      });
       const r = await fetch(`/api/analizar?${qs}`);
       const d = await r.json();
       if (!d.ok) throw new Error(d.error || "No se pudo analizar el partido.");

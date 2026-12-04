@@ -6,9 +6,8 @@ import { buscarEquiposESPN } from "@/lib/espn";
 import { errorJson } from "@/lib/respuesta";
 
 // GET /api/equipos?q=real
-// 1) Busca en football-data.org (ligas europeas, sin costo diario).
-// 2) Si hay menos de 5, completa con ESPN (Liga 1 de Perú y otras ligas, sin clave).
-// 3) Si sigue habiendo menos de 5, completa con API-Football (resto del mundo).
+// Orden: 1) ESPN, 2) API-Football, 3) football-data.org.
+// Cada fuente solo se consulta si las anteriores dieron menos de 5 resultados o fallaron.
 export async function GET(request) {
   const q = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 40);
   if (normalizar(q).length < MIN_BUSQUEDA) {
@@ -19,40 +18,36 @@ export async function GET(request) {
   }
 
   const avisos = [];
-  let equipos = [];
+  const equipos = [];
+  let ultimoError = null;
 
-  try {
-    const fd = await buscarEquiposFD(q);
-    equipos = fd.equipos;
-    if (fd.incompleto) avisos.push("Algunas ligas europeas no cargaron; vuelve a buscar en un minuto.");
-  } catch (e) {
-    avisos.push(e.message);
-  }
+  const agregar = (lista) => {
+    const nombres = new Set(equipos.map((e) => normalizar(e.nombre)));
+    lista.forEach((e) => {
+      if (!nombres.has(normalizar(e.nombre))) equipos.push(e);
+    });
+  };
 
-  if (equipos.length < 5) {
+  const fuentes = [
+    async () => agregar((await buscarEquiposESPN(q)).equipos),
+    async () => agregar(await buscarEquiposAF(q)),
+    async () => {
+      const fd = await buscarEquiposFD(q);
+      if (fd.incompleto) avisos.push("Algunas ligas europeas no cargaron; vuelve a buscar en un minuto.");
+      agregar(fd.equipos);
+    },
+  ];
+
+  for (const buscar of fuentes) {
+    if (equipos.length >= 5) break;
     try {
-      const espn = await buscarEquiposESPN(q);
-      const nombres = new Set(equipos.map((e) => normalizar(e.nombre)));
-      espn.equipos.forEach((e) => {
-        if (!nombres.has(normalizar(e.nombre))) equipos.push(e);
-      });
+      await buscar();
     } catch (e) {
       avisos.push(e.message);
+      ultimoError = e;
     }
   }
 
-  if (equipos.length < 5) {
-    try {
-      const af = await buscarEquiposAF(q);
-      const nombres = new Set(equipos.map((e) => normalizar(e.nombre)));
-      af.forEach((e) => {
-        if (!nombres.has(normalizar(e.nombre))) equipos.push(e);
-      });
-    } catch (e) {
-      avisos.push(e.message);
-      if (equipos.length === 0) return errorJson(e);
-    }
-  }
-
+  if (equipos.length === 0 && ultimoError) return errorJson(ultimoError);
   return NextResponse.json({ ok: true, equipos: equipos.slice(0, 12), avisos });
 }

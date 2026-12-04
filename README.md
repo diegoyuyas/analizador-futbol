@@ -9,8 +9,9 @@ ESPN (Liga 1 de Perú y otras ligas) se usa sin clave: es una API pública no of
 ## Rutas del backend
 - `/api/health` – el backend responde y las keys existen (true/false)
 - `/api/diagnostico` – prueba conexión y plan de ambas APIs (`?profundo=1` prueba Liga 1 Perú, gasta 1 request)
-- `/api/equipos?q=texto` – busca equipos (football-data.org primero; ESPN y luego API-Football si hay pocos resultados)
-- `/api/historial?fuente=fd|af|espn&id=123` – últimos 10 partidos terminados del equipo
+- `/api/equipos?q=texto` – busca equipos (ESPN primero; API-Football y luego football-data.org si hay menos de 5 resultados)
+- `/api/analizar` – obtiene los últimos 10 partidos de cada equipo con respaldo: ESPN, luego API-Football, luego football-data.org
+- `/api/historial?fuente=fd|af|espn&id=123` – últimos 10 partidos terminados del equipo en UNA sola fuente (sirve para diagnosticar)
 
 ## Local
 `npm install`, copia `.env.example` a `.env.local` con tus keys y `npm run dev`.
