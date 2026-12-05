@@ -10,7 +10,7 @@ ESPN (Liga 1 de Perú y otras ligas) se usa sin clave: es una API pública no of
 - `/api/health` – el backend responde y las keys existen (true/false)
 - `/api/diagnostico` – prueba conexión y plan de ambas APIs (`?profundo=1` prueba Liga 1 Perú, gasta 1 request)
 - `/api/equipos?q=texto` – busca equipos (ESPN primero; API-Football y luego football-data.org si hay menos de 5 resultados)
-- `/api/analizar` – últimos 10 partidos de cada equipo con respaldo (ESPN, API-Football, football-data.org); con datos de ESPN suma localía/altura, bajas y regresos de jugadores y los últimos 2 enfrentamientos directos
+- `/api/analizar` – últimos 10 partidos de cada equipo con respaldo (ESPN, API-Football, football-data.org); con datos de ESPN suma localía/altura, bajas y regresos de jugadores y los últimos enfrentamientos directos de la temporada actual
 - `/api/diagnostico/jugadores?equipo=ID&liga=per.1` – muestra qué datos de jugadores (plantilla, lesiones, ficha de partido) entrega ESPN (`&crudo=1` incluye un ejemplo)
 - `/api/historial?fuente=fd|af|espn&id=123` – últimos 10 partidos terminados del equipo en UNA sola fuente (sirve para diagnosticar)
 

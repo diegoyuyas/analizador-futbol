@@ -10,7 +10,7 @@ export const maxDuration = 40;
 // GET /api/analizar?lf=espn&li=2685&ln=Universitario&vf=espn&vi=2672&vn=Alianza%20Lima
 // lf/li/ln = fuente, id y nombre del equipo local; vf/vi/vn = lo mismo de la visita.
 // Partidos: ESPN, luego API-Football y luego football-data.org.
-// Además (con datos de ESPN): jugadores clave, bajas y regresos (influyen en el porcentaje) y últimos 2 enfrentamientos directos.
+// Además (con datos de ESPN): jugadores clave, bajas y regresos (influyen en el porcentaje) y últimos enfrentamientos directos de la temporada actual.
 export async function GET(request) {
   const p = request.nextUrl.searchParams;
   const lf = p.get("lf"), vf = p.get("vf");
@@ -45,11 +45,11 @@ export async function GET(request) {
   if (rl.e) return errorJson(Object.assign(rl.e, { message: `Local: ${rl.e.message}` }));
   if (rv.e) return errorJson(Object.assign(rv.e, { message: `Visita: ${rv.e.message}` }));
 
-  // Últimos 2 enfrentamientos directos (ESPN, temporada actual y las 2 anteriores)
+  // Últimos 3 enfrentamientos directos de la temporada actual (ESPN)
   let h2hDirecto = null;
   if (jl.eq && jv.eq) {
     try {
-      h2hDirecto = { partidos: await enfrentamientosESPN(jl.eq.id, jv.eq.id, 2), idLocal: jl.eq.id };
+      h2hDirecto = { partidos: await enfrentamientosESPN(jl.eq.id, jv.eq.id, 3), idLocal: jl.eq.id };
     } catch {
       h2hDirecto = null; // se usa el cálculo con los partidos ya cargados
     }

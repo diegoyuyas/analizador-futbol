@@ -154,10 +154,10 @@ button, input { font: inherit; }
 .detalles summary { cursor: pointer; font-weight: 800; font-size: 1.1rem; min-height: 32px; }
 .detalles-cuerpo { margin-top: 12px; display: grid; gap: 8px; font-size: 0.95rem; }
 .detalles-cuerpo h3 { margin-top: 10px; font-size: 1rem; font-weight: 800; }
-.forma-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.forma-fila { display: grid; gap: 4px; margin-bottom: 6px; }
 .forma-nombre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.forma-letras { display: inline-flex; gap: 4px; flex: none; }
-.punto { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; font-weight: 800; font-size: 0.85rem; color: #0a1a16; }
+.forma-letras { display: flex; flex-wrap: wrap; gap: 4px; }
+.punto { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 4px; font-weight: 800; font-size: 0.85rem; color: #0a1a16; }
 .punto-G { background: var(--local); }
 .punto-E { background: var(--draw); }
 .punto-P { background: var(--away); }

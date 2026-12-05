@@ -86,7 +86,7 @@ export default function Resultado({ analisis: a }) {
       <details className="tarjeta detalles">
         <summary>Forma y detalles</summary>
         <div className="detalles-cuerpo">
-          <h3>Últimos 5 partidos</h3>
+          <h3>Últimos 10 partidos</h3>
           <Forma nombre={equipos.local} letras={forma.local} />
           <Forma nombre={equipos.visita} letras={forma.visita} />
           <p className="leyenda-forma">G ganó, E empató, P perdió. El más reciente va primero.</p>
@@ -95,9 +95,9 @@ export default function Resultado({ analisis: a }) {
           <p>{equipos.local} en casa: {sede(a.sede.localEnCasa)}.</p>
           <p>{equipos.visita} de visita: {sede(a.sede.visitaFuera)}.</p>
 
-          <h3>Últimos 2 enfrentamientos directos</h3>
+          <h3>Enfrentamientos directos (temporada actual)</h3>
           {h2h === null && <p>No disponible cuando los equipos vienen de fuentes de datos distintas.</p>}
-          {h2h && h2h.n === 0 && <p>No se encontraron enfrentamientos recientes entre ellos.</p>}
+          {h2h && h2h.n === 0 && <p>Todavía no se han enfrentado en esta temporada.</p>}
           {h2h && h2h.n > 0 && (
             <>
               <ul className="h2h-lista">
